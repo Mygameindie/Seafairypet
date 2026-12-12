@@ -766,8 +766,8 @@
     // hang (optional): the shape of the clothes that hang from the hips (a
     // skirt, a dress). Below the hips those go with the body instead of being
     // split between the legs, so the legs swing underneath them.
-    // over / under (optional): clothes carried by the body but drawn over the
-    // chest (bra straps, so they don't bounce with it) or under it.
+    // over / under (optional): clothes carried whole by the body, drawn over
+    // its other clothes (over) or under all the clothes (under: coat tails).
     // blow (optional): the skirts and dresses that blow up while falling; below
     // their waistband (blowFrom, source px, or BLOW_BAND under their top) they
     // become the `skirt` part.
@@ -970,10 +970,6 @@
               w.x.globalCompositeOperation = 'source-over';
               w.x.drawImage(t.c, 0, 0);
             }
-            if (under) {
-              w.x.globalCompositeOperation = 'destination-over';
-              w.x.drawImage(under, 0, 0);
-            }
           } else {
             w.x.clearRect(0, 0, CW, CH);
           }
@@ -1039,6 +1035,23 @@
         }
       }
 
+      // The body's under layer (<garment>_under.png): carried whole by the
+      // body, never split between the legs, and drawn under all the other
+      // clothes: coat tails hanging from the waist behind a suit's legs.
+      if (under && bboxOf(under.getContext('2d', { willReadFrequently: true }))) {
+        const u = mkRead(CW, CH);
+        u.x.drawImage(under, 0, 0);
+        const b = bboxOf(u.x);
+        const c = mk(b.x1 - b.x0, b.y1 - b.y0);
+        c.getContext('2d').drawImage(u.c, -b.x0, -b.y0);
+        const pv = CFG.particles.N, ch = CFG.particles.P;
+        out.push({
+          id: 'body_under', pivot: 'N', child: 'P', canvas: c, cloth: true,
+          ox: pv.x * cs - b.x0, oy: pv.y * cs - b.y0,
+          restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),
+        });
+      }
+
       // The body's over-the-chest layer: a copy of the body's frame drawn after
       // the chest, so it moves with the body but covers the chest.
       let overAll = over;
@@ -1094,14 +1107,16 @@
         });
       }
       // Every body part below every piece of clothing: the parts in their own
-      // order, then the clothes. Of the clothes, what the arms and legs carry
+      // order, then the clothes. Of the clothes, the body's under layer (coat
+      // tails) first, then what the arms and legs carry
       // (sleeves, pant legs, shoes) goes first, then the body's share of the
       // top and the pants over it, then what the head carries (hats).
       const limb = p => /^(arm|leg)_[LR]_(worn|cloth)$/.test(p.id);
       const clothes = out.filter(p => p.cloth);
       this.parts = out.filter(p => !p.cloth)
+        .concat(clothes.filter(p => p.id === 'body_under'))
         .concat(clothes.filter(limb))
-        .concat(clothes.filter(p => !limb(p) && p.id !== 'head_worn'))
+        .concat(clothes.filter(p => !limb(p) && p.id !== 'head_worn' && p.id !== 'body_under'))
         .concat(clothes.filter(p => p.id === 'head_worn'));
       this.artScale = cs;
     }

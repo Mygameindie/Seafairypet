@@ -78,12 +78,12 @@ window.OUTFIT_CONFIG = {
   // THE WARDROBE — every garment the one pet can wear.
   // -------------------------------------------------------------------------
   pet: {
-    topUnderwear:      ["topunderwear1", "topunderwear2", "topunderwear3", "topunderwear4"],
-    bottomUnderwear:   ["boxers1", "boxers2", { id: "bottomunderwear1", hangs: true }, "bottomunderwear2", "bottomunderwear3", "bottomunderwear4"],
+    topUnderwear:      [],
+    bottomUnderwear:   ["boxers1", "boxers2"],
     onepieceUnderwear: ["onepieceunderwear1"],
     top:               [{ id: "top1", stiff: true }, "top2"],
     bottom:            ["pants1", "pants2", { id: "skirt1", blows: true }],
-    dress:             ["dress1"],
+    dress:             [],
     bodysuit:          ["bodysuit1"],
     socks:             ["socks1"],
     shoes:             ["shoes1", "shoes2"],
@@ -97,6 +97,7 @@ window.OUTFIT_CONFIG = {
   // What the pet is wearing on a fresh start. Anything left out starts as None.
   defaults: {
     bottomUnderwear: "boxers1",
+    bodysuit: "bodysuit1",
   },
 
 };
