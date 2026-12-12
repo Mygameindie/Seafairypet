@@ -14,10 +14,9 @@
 // Let go and it falls limp; once it lands the stiffness ramps back up and it
 // pulls itself upright again.
 //
-// Besides the skeleton there are "soft" joints — the chest and the end of the
-// back hair — that hang off the body on springs instead of being pulled to the
-// box. They lag, overshoot and settle, which is all the chest bounce and hair
-// sway are: the body moves, they follow a moment later.
+// Besides the skeleton there can be "soft" joints (a chest, a tail) that hang off the body on springs instead of being pulled to the
+// box. They lag, overshoot and settle, which is all a bounce or sway
+// is: the body moves, they follow a moment later.
 //
 // The sim is in screen pixels and knows nothing about Electron — main.js still
 // owns where the pet's box is; this only decides how the body hangs off it. The
@@ -246,7 +245,7 @@
       const kick = (n, v) => { const j = this.p[n]; j.py -= v * s * this.k * 30; };
       for (const n of ['Hd', 'HL', 'HR']) kick(n, 0.35);
       for (const n of ['CL', 'CR']) if (this.p[n]) kick(n, 0.5);
-      kick('Hr', 0.3);
+      if (this.p.Hr) kick('Hr', 0.3);
       if (this.p.Tt) kick('Tt', 0.3);
       kick('P', 0.12);
       this.settled = false;

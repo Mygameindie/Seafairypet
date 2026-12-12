@@ -50,7 +50,6 @@
   const soft = {
     // (The pet is a boy: no chest joints. A character with a bouncing chest
     // would add CL / CR here, with chest_L / chest_R parts below.)
-    Hr: { x: 425, y: 800, r: 20, m: 0.8, k: 0.09, anchor: 'head',  max: 400 },   // end of the back hair
     Tt: { x: 425, y: 1015, r: 8, m: 0.5, k: 0.07, anchor: 'torso', max: 400 },  // tip of the tail
   };
 
@@ -61,7 +60,6 @@
     ['N', 'HipL'], ['N', 'HipR'], ['P', 'HipL'], ['P', 'HipR'], ['HipL', 'HipR'],
     ['N', 'Hd'],
     ['SL', 'HL'], ['SR', 'HR'], ['HipL', 'FL'], ['HipR', 'FR'],
-    ['N', 'Hr'],
     ['P', 'Tt'],
   ];
 
@@ -77,7 +75,6 @@
     { pivot: 'HipL', tip: 'FL', lo: -12, hi: 50, frame: 'torso' },
     { pivot: 'HipR', tip: 'FR', lo: -50, hi: 12, frame: 'torso' },
     { pivot: 'N',    tip: 'Hd', lo: -30, hi: 30, heldLo: -30, heldHi: 30, frame: 'torso' },
-    { pivot: 'N',    tip: 'Hr', lo: -35, hi: 35, frame: 'head' },
     { pivot: 'P',    tip: 'Tt', lo: -50, hi: 50, frame: 'torso' },
   ];
 
@@ -96,7 +93,7 @@
   // blobs when the limb swings away; carried, they stay joined to it.
   const parts = [
     // Back items, furthest back first: hair, then wings, then tail.
-    { id: 'back_hair',  file: 'back_hair', folder: 'head',  optional: true, pivot: 'N', child: 'Hr' },
+    { id: 'back_hair',  file: 'back_hair', folder: 'head',  optional: true, pivot: 'N', child: 'Hd' },   // turns with the head
     { id: 'back_wings', file: 'back_wings', folder: 'back', optional: true, pivot: 'N', child: 'P' },
     { id: 'back_tail',  file: 'back_tail', folder: 'back',  optional: true, pivot: 'P', child: 'Tt' },
     { id: 'leg_L', file: 'leg_L', folder: 'legs', drop: true, pivot: 'HipL', child: 'FL', region: { t: 'rect', x0: 0,   y0: LEG_TOP, x1: 425, y1: SRC_H } },

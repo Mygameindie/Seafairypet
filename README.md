@@ -262,7 +262,7 @@ images/parts/
 | File | Folder | Needed | Notes |
 |---|---|---|---|
 | `head.png` | `head/` | yes | head, face, front hair; turns about the neck |
-| `back_hair.png` | `head/` | no | hangs behind the head and sways |
+| `back_hair.png` | `head/` | no | behind the head; turns with it |
 | `arm_L.png`, `arm_R.png` | `arms/` | yes | whole arm with the hand; swings at the shoulder |
 | `leg_L.png`, `leg_R.png` | `legs/` | yes | whole leg with the foot; swings at the hip |
 | `body.png` | `torso/` | yes | torso: fill and lines together; covers the tops of the arms and legs |
