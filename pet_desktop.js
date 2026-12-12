@@ -237,21 +237,28 @@
     const sized = () => { const c = document.createElement('canvas'); c.width = cloth.width; c.height = cloth.height; return c; };
     const hang = sized(), over = sized(), under = sized(), blow = sized(), stiff = sized();
     let blowFrom = Infinity;
+    const NO_ARMS = { noArms: true };
+    const armCloth = {};
     if (typeof window.drawOutfitOverlay === 'function') {
-      window.drawOutfitOverlay(cloth.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, it => !it.stiff && !it.blows);
-      window.drawOutfitOverlay(hang.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, it => (it.hangs || it.blows) && !it.stiff);
+      window.drawOutfitOverlay(cloth.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, it => !it.stiff && !it.blows, null, NO_ARMS);
+      window.drawOutfitOverlay(hang.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, it => (it.hangs || it.blows) && !it.stiff, null, NO_ARMS);
       // Skirts and dresses that blow up while falling.
       window.drawOutfitOverlay(blow.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, it => {
         if (!it.blows || it.stiff) return false;
         if (typeof it.blows === 'number') blowFrom = Math.min(blowFrom, it.blows);
         return true;
-      });
+      }, null, NO_ARMS);
       window.drawOutfitOverlay(over.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, null, 'over');
       // Stiff garments stay whole over the chest (their sleeves still follow the arms).
-      window.drawOutfitOverlay(stiff.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, it => it.stiff);
+      window.drawOutfitOverlay(stiff.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, it => it.stiff, null, NO_ARMS);
       window.drawOutfitOverlay(under.getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, null, 'under');
+      // Sleeves drawn as their own pictures, one canvas per arm.
+      for (const id of ['arm_L', 'arm_R']) {
+        armCloth[id] = sized();
+        window.drawOutfitOverlay(armCloth[id].getContext('2d'), 'stand', 0, 0, cloth.width, cloth.height, null, id);
+      }
     }
-    pet.body.buildArt(pet.partImgs, cloth, cs, hang, over, under, blow, isFinite(blowFrom) ? blowFrom : null, stiff);
+    pet.body.buildArt(pet.partImgs, cloth, cs, hang, over, under, blow, isFinite(blowFrom) ? blowFrom : null, stiff, armCloth);
   }
 
   // Feed the scene's state to the skeleton.

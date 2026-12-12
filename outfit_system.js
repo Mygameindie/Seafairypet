@@ -162,6 +162,9 @@
         if (it) catalog[c.key].items[it.id] = {
           id: it.id, label: it.label, img: img(`${it.prefix}.png`),
           over: img(`${it.prefix}_over.png`), under: img(`${it.prefix}_under.png`),
+          // Sleeves as their own pictures, one per arm (<name>_arm_L.png /
+          // <name>_arm_R.png): each turns with its arm in one piece.
+          arm_L: img(`${it.prefix}_arm_L.png`), arm_R: img(`${it.prefix}_arm_R.png`),
           hangs: it.hangs === undefined ? c.hangs : !!it.hangs,
           // `stiff`: one solid piece (a sports bra) that would tear if cut up
           // along the body: kept whole on the body, over the chest.
@@ -556,7 +559,10 @@
 
   // `only` (optional): draw just the items it returns true for.
   // `layer` (optional): 'over' or 'under' draws those extra layers instead.
-  window.drawOutfitOverlay = function (ctx, state, x, y, w, h, only, layer) {
+  // layer: draw only that layer of each garment ('over', 'under', 'arm_L',
+  // 'arm_R'). Without one, the garment and its sleeves are drawn, unless
+  // opts.noArms (the ragdoll gets the sleeves separately).
+  window.drawOutfitOverlay = function (ctx, state, x, y, w, h, only, layer, opts) {
     const catalog = window.dressUpCatalog || {};
     let drew = false;
     catKeys().slice().sort((a, b) => (catalog[a].z || 0) - (catalog[b].z || 0)).forEach(k => {
@@ -565,11 +571,13 @@
       const it = catalog[k] && catalog[k].items && catalog[k].items[id];
       if (!it || !it.img || it.img._failed) return;
       if (only && !only(it)) return;
-      const src = layer ? it[layer] : it.img;
-      if (!src || src._failed) return;
       const hex = COLORS[(window.clothingColors && window.clothingColors[k]) || DEFAULT_COLOR] || null;
-      const drawImg = hex ? tintedImage(src, hex) : src;
-      if (safeDraw(ctx, drawImg, x, y, w, h)) drew = true;
+      const srcs = layer ? [it[layer]] : (opts && opts.noArms) ? [it.img] : [it.img, it.arm_L, it.arm_R];
+      srcs.forEach(src => {
+        if (!src || src._failed) return;
+        const drawImg = hex ? tintedImage(src, hex) : src;
+        if (safeDraw(ctx, drawImg, x, y, w, h)) drew = true;
+      });
     });
     return drew;
   };

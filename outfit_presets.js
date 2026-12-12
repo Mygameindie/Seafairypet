@@ -43,6 +43,11 @@ window.OUTFIT_PRESETS = [
     clothes: { bottomUnderwear: "boxers2" },
   },
   {
+    name: "Black Sapphire",
+    emoji: "💎",
+    clothes: { bottomUnderwear: "boxers1", top: "top2", bottom: "pants2", shoes: "shoes2" },
+  },
+  {
     name: "Birthday Suit",
     emoji: "🚫",
     clothes: {}, // take everything off

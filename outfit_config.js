@@ -36,6 +36,11 @@
 //  the whole dress would lift. Skirts and dresses are set up this way already;
 //  `hangs: true` alone (the panties) hangs without blowing.
 //
+//  SLEEVES: a top's sleeves can be drawn as their own pictures, one per
+//  arm: <name>_arm_L.png and <name>_arm_R.png (L = left side of the
+//  picture). Each turns with its arm in one piece, so the sleeve never tears
+//  at the shoulder. Nothing to add here: they're found automatically.
+//
 //  STIFF: a garment that is one solid piece over the chest (a sports bra)
 //  would tear where the bouncing chest meets the body. Mark it
 //  { id: "top1", stiff: true } and it stays whole on the body.
@@ -76,12 +81,12 @@ window.OUTFIT_CONFIG = {
     topUnderwear:      ["topunderwear1", "topunderwear2", "topunderwear3", "topunderwear4"],
     bottomUnderwear:   ["boxers1", "boxers2", { id: "bottomunderwear1", hangs: true }, "bottomunderwear2", "bottomunderwear3", "bottomunderwear4"],
     onepieceUnderwear: ["onepieceunderwear1"],
-    top:               [{ id: "top1", stiff: true }],
-    bottom:            ["pants1", { id: "skirt1", blows: true }],
+    top:               [{ id: "top1", stiff: true }, "top2"],
+    bottom:            ["pants1", "pants2", { id: "skirt1", blows: true }],
     dress:             ["dress1"],
     bodysuit:          ["bodysuit1"],
     socks:             ["socks1"],
-    shoes:             ["shoes1"],
+    shoes:             ["shoes1", "shoes2"],
     glove:             ["glove1"],
     bunnysuitbow:      ["bunnysuitbow1"],
     glasses:           ["glasses1"],

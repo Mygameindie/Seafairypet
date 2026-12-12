@@ -1063,8 +1063,10 @@
           restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),
         });
       }
-      // Sleeves: each arm's clothing is its own picture, drawn above the body and
-      // turned with that arm (nothing is cut out of the garments).
+      // Sleeves: each arm's clothing is its own picture, turned with that arm
+      // (nothing is cut out of the garments). Drawn just over its arm but under
+      // the body, so the top's shoulder covers where the sleeve starts and a
+      // raised sleeve doesn't swing its inner end across the chest.
       for (const id of ['arm_L', 'arm_R']) {
         const src = armCloth && armCloth[id];
         const def = CFG.parts.find(p => p.id === id);
@@ -1076,7 +1078,8 @@
         const c = mk(b.x1 - b.x0, b.y1 - b.y0);
         c.getContext('2d').drawImage(r.c, -b.x0, -b.y0);
         const pv = CFG.particles[def.pivot], ch = CFG.particles[def.child];
-        out.push({
+        const armAt = out.findIndex(p => p.id === id);
+        out.splice(armAt < 0 ? out.length : armAt + 1, 0, {
           id: id + '_cloth', pivot: def.pivot, child: def.child, canvas: c,
           ox: pv.x * cs - b.x0, oy: pv.y * cs - b.y0,
           restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),
