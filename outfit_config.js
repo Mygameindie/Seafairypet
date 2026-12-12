@@ -91,13 +91,12 @@ window.OUTFIT_CONFIG = {
     bunnysuitbow:      ["bunnysuitbow1"],
     glasses:           ["glasses1"],
     ears:              ["ears1"],
-    hat:               ["hat1"],
+    hat:               [],
   },
 
   // What the pet is wearing on a fresh start. Anything left out starts as None.
   defaults: {
     bottomUnderwear: "boxers1",
-    hat: "hat1",
   },
 
 };

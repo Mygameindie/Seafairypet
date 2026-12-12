@@ -30,7 +30,7 @@ window.OUTFIT_PRESETS = [
   {
     name: "Casual",
     emoji: "👕",
-    clothes: { bottomUnderwear: "boxers1", hat: "hat1" },
+    clothes: { bottomUnderwear: "boxers1" },
   },
   {
     name: "Comfy",

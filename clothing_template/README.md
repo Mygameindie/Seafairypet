@@ -69,7 +69,7 @@ so each one shows up in Dress Up as soon as the file exists:
 | Bunnysuit Bow | `bunnysuitbow1.png` |
 | Glasses | `glasses1.png` |
 | Ears | `ears1.png` |
-| Hat | `hat1.png` |
+| Hat | `hat1.png` (none yet) |
 
 More of one kind: add the number (`top2.png`), then add `"top2"` to that list in
 `outfit_config.js`. A new skirt or dress that hangs: `{ id: "skirt2", hangs: true }`.
