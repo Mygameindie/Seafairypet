@@ -898,7 +898,12 @@
           w.x.drawImage(cloth, 0, 0);
           if (hasRegion(part)) {
             w.x.globalCompositeOperation = 'destination-in';
-            shape(w.x, part.region);
+            // `seam`: the limb also takes this many source px of clothes above
+            // its cut. Drawn under the body, that strip is hidden while
+            // standing; it closes the hairline where the two pieces meet and
+            // fills the wedge that opens at the top of a swinging leg.
+            const r = part.region;
+            shape(w.x, part.seam && r.t === 'rect' ? Object.assign({}, r, { y0: r.y0 - part.seam }) : r);
             // The chest wins where its region overlaps another (the arms
             // reach in over the side of the chest), so a bra cup only ever
             // moves with the chest.
@@ -1063,9 +1068,9 @@
         });
       }
       // Sleeves: each arm's clothing is its own picture, turned with that arm
-      // (nothing is cut out of the garments). Drawn just over its arm but under
-      // the body, so the top's shoulder covers where the sleeve starts and a
-      // raised sleeve doesn't swing its inner end across the chest.
+      // (nothing is cut out of the garments). Drawn over the body, the way the
+      // sleeve is drawn over the top in the art, so the shoulder isn't cut off
+      // (but under the head).
       for (const id of ['arm_L', 'arm_R']) {
         const src = armCloth && armCloth[id];
         const def = CFG.parts.find(p => p.id === id);
@@ -1077,8 +1082,8 @@
         const c = mk(b.x1 - b.x0, b.y1 - b.y0);
         c.getContext('2d').drawImage(r.c, -b.x0, -b.y0);
         const pv = CFG.particles[def.pivot], ch = CFG.particles[def.child];
-        const armAt = out.findIndex(p => p.id === id);
-        out.splice(armAt < 0 ? out.length : armAt + 1, 0, {
+        const headAt = out.findIndex(p => p.id === 'head');
+        out.splice(headAt < 0 ? out.length : headAt, 0, {
           id: id + '_cloth', pivot: def.pivot, child: def.child, canvas: c,
           ox: pv.x * cs - b.x0, oy: pv.y * cs - b.y0,
           restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),

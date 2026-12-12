@@ -15,8 +15,9 @@
   const SRC_W = 851;
   const SRC_H = 1134;
   // The legs are drawn this many source px lower than in the part files (the whole
-  // leg, hips included, so it still turns about the same spot on the leg).
-  const LEG_DROP = 20;
+  // leg, hips included, so it still turns about the same spot on the leg). 0:
+  // the current art and its clothes already line up as drawn.
+  const LEG_DROP = 0;
   const SOLE_Y = 1085 + LEG_DROP;   // lowest pixel of the feet in the standing pose
   // Clothes below this line (source px) go with the legs, above it with the
   // body. Just under the bottom of body.png, so the body's hip bumps never
@@ -96,8 +97,8 @@
     { id: 'back_hair',  file: 'back_hair', folder: 'head',  optional: true, pivot: 'N', child: 'Hd' },   // turns with the head
     { id: 'back_wings', file: 'back_wings', folder: 'back', optional: true, pivot: 'N', child: 'P' },
     { id: 'back_tail',  file: 'back_tail', folder: 'back',  optional: true, pivot: 'P', child: 'Tt' },
-    { id: 'leg_L', file: 'leg_L', folder: 'legs', drop: true, pivot: 'HipL', child: 'FL', region: { t: 'rect', x0: 0,   y0: LEG_TOP, x1: 425, y1: SRC_H } },
-    { id: 'leg_R', file: 'leg_R', folder: 'legs', drop: true, pivot: 'HipR', child: 'FR', region: { t: 'rect', x0: 425, y0: LEG_TOP, x1: SRC_W, y1: SRC_H } },
+    { id: 'leg_L', file: 'leg_L', folder: 'legs', drop: true, seam: 16, pivot: 'HipL', child: 'FL', region: { t: 'rect', x0: 0,   y0: LEG_TOP, x1: 425, y1: SRC_H } },
+    { id: 'leg_R', file: 'leg_R', folder: 'legs', drop: true, seam: 16, pivot: 'HipR', child: 'FR', region: { t: 'rect', x0: 425, y0: LEG_TOP, x1: SRC_W, y1: SRC_H } },
     { id: 'arm_L', file: 'arm_L', folder: 'arms', pivot: 'SL', child: 'HL', region: { t: 'rect', x0: 0,   y0: 606, x1: 346,   y1: 846 } },
     { id: 'arm_R', file: 'arm_R', folder: 'arms', pivot: 'SR', child: 'HR', region: { t: 'rect', x0: 505, y0: 606, x1: SRC_W, y1: 846 } },
     { id: 'body',  file: 'body', folder: 'torso',  pivot: 'N', child: 'P', rest: true },
