@@ -1073,9 +1073,8 @@
         });
       }
       // Sleeves: each arm's clothing is its own picture, turned with that arm
-      // (nothing is cut out of the garments). Drawn over the body, the way the
-      // sleeve is drawn over the top in the art, so the shoulder isn't cut off
-      // (but under the head).
+      // (nothing is cut out of the garments). Layered under the body's share of
+      // the top at the end of buildArt.
       for (const id of ['arm_L', 'arm_R']) {
         const src = armCloth && armCloth[id];
         const def = CFG.parts.find(p => p.id === id);
@@ -1095,9 +1094,15 @@
         });
       }
       // Every body part below every piece of clothing: the parts in their own
-      // order, then the clothes in the same order (so a jacket covers an arm
-      // swung across the body, and the pants are never under the body's hips).
-      this.parts = out.filter(p => !p.cloth).concat(out.filter(p => p.cloth));
+      // order, then the clothes. Of the clothes, what the arms and legs carry
+      // (sleeves, pant legs, shoes) goes first, then the body's share of the
+      // top and the pants over it, then what the head carries (hats).
+      const limb = p => /^(arm|leg)_[LR]_(worn|cloth)$/.test(p.id);
+      const clothes = out.filter(p => p.cloth);
+      this.parts = out.filter(p => !p.cloth)
+        .concat(clothes.filter(limb))
+        .concat(clothes.filter(p => !limb(p) && p.id !== 'head_worn'))
+        .concat(clothes.filter(p => p.id === 'head_worn'));
       this.artScale = cs;
     }
 
