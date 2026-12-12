@@ -16,11 +16,12 @@ Every pixel of a garment moves with the body part under it:
 
 | Area on the canvas | Moves with | Use it for |
 |---|---|---|
-| Above y = 606 (yellow) | head | hats, glasses, ears, hair clips |
-| x < 346 or x > 505, y 606–846 (blue) | that arm | sleeves, gloves, bracelets |
-| The two circles on the chest (pink) | the chest (it bounces) | bra, the chest of a top |
-| The rest of the middle, down to y = 868 (orange) | body | shirt, waist, belt, collar |
-| Below y = 868, split down the middle at x = 425 (green) | left / right leg | pants, socks, shoes |
+| Above y = 578 (yellow) | head | hats, glasses, ears, hair clips |
+| x < 346 or x > 505, y 606–846 (blue) | that arm | sleeves, gloves, bracelets (or draw each sleeve as its own picture: `<name>_arm_L.png` / `_arm_R.png`) |
+| The rest of the middle, down to y = 892 (orange) | body | shirt, waist, belt, collar |
+| Below y = 892, split down the middle at x = 425 (green) | left / right leg | pants, socks, shoes |
+
+Clothes are always drawn over every body part.
 
 Tips:
 - **Sleeves:** let a sleeve's shoulder end overlap the body a little. The part inside the
