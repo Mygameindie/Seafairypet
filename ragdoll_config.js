@@ -2,7 +2,7 @@
 // 🦴 ragdoll_config.js — the skeleton the pet is built on
 // ===========================================================
 // Everything here is in the pixels of the 851 × 1134 canvas the part PNGs in
-// images/parts/ are drawn on, measured from the standing pose. If you redraw a
+// images/parts/<folder>/ are drawn on, measured from the standing pose. If you redraw a
 // part, only the joints near it ever need to move.
 //
 // The pet is drawn from separate part files (see `parts` below). A character
@@ -77,7 +77,8 @@
     { pivot: 'P',    tip: 'Tt', lo: -50, hi: 50, frame: 'torso' },
   ];
 
-  // Parts, back to front. `file` is images/parts/<file>.png. `pivot` is the joint
+  // Parts, back to front. `file` is images/parts/<folder>/<file>.png: each body
+  // part lives in its own folder (head/, arms/, legs/, torso/, back/). `pivot` is the joint
   // the part turns about and `child` the joint that sets its angle. `offset`
   // makes a part also follow a soft joint (the chest). `region` is the part of
   // the canvas whose clothes belong to this part, so a sleeve moves with the arm.
@@ -91,17 +92,17 @@
   // blobs when the limb swings away; carried, they stay joined to it.
   const parts = [
     // Back items, furthest back first: hair, then wings, then tail.
-    { id: 'back_hair',  file: 'back_hair',  optional: true, pivot: 'N', child: 'Hr' },
-    { id: 'back_wings', file: 'back_wings', optional: true, pivot: 'N', child: 'P' },
-    { id: 'back_tail',  file: 'back_tail',  optional: true, pivot: 'P', child: 'Tt' },
-    { id: 'leg_L', file: 'leg_L', drop: true, pivot: 'HipL', child: 'FL', region: { t: 'rect', x0: 0,   y0: 868, x1: 425, y1: SRC_H } },
-    { id: 'leg_R', file: 'leg_R', drop: true, pivot: 'HipR', child: 'FR', region: { t: 'rect', x0: 425, y0: 868, x1: SRC_W, y1: SRC_H } },
-    { id: 'arm_L', file: 'arm_L', pivot: 'SL', child: 'HL', region: { t: 'rect', x0: 0,   y0: 606, x1: 346,   y1: 846 } },
-    { id: 'arm_R', file: 'arm_R', pivot: 'SR', child: 'HR', region: { t: 'rect', x0: 505, y0: 606, x1: SRC_W, y1: 846 } },
-    { id: 'body',  file: 'body',  pivot: 'N', child: 'P', rest: true },
-    { id: 'chest_L', file: 'chest_L', optional: true, pivot: 'N', child: 'P', offset: 'CL', region: { t: 'ellipse', cx: 381, cy: 676, rx: 54, ry: 56 } },
-    { id: 'chest_R', file: 'chest_R', optional: true, pivot: 'N', child: 'P', offset: 'CR', region: { t: 'ellipse', cx: 469, cy: 676, rx: 54, ry: 56 } },
-    { id: 'head',  file: 'head',  pivot: 'N', child: 'Hd', region: { t: 'rect', x0: 0, y0: 0, x1: SRC_W, y1: 606 } },
+    { id: 'back_hair',  file: 'back_hair', folder: 'head',  optional: true, pivot: 'N', child: 'Hr' },
+    { id: 'back_wings', file: 'back_wings', folder: 'back', optional: true, pivot: 'N', child: 'P' },
+    { id: 'back_tail',  file: 'back_tail', folder: 'back',  optional: true, pivot: 'P', child: 'Tt' },
+    { id: 'leg_L', file: 'leg_L', folder: 'legs', drop: true, pivot: 'HipL', child: 'FL', region: { t: 'rect', x0: 0,   y0: 868, x1: 425, y1: SRC_H } },
+    { id: 'leg_R', file: 'leg_R', folder: 'legs', drop: true, pivot: 'HipR', child: 'FR', region: { t: 'rect', x0: 425, y0: 868, x1: SRC_W, y1: SRC_H } },
+    { id: 'arm_L', file: 'arm_L', folder: 'arms', pivot: 'SL', child: 'HL', region: { t: 'rect', x0: 0,   y0: 606, x1: 346,   y1: 846 } },
+    { id: 'arm_R', file: 'arm_R', folder: 'arms', pivot: 'SR', child: 'HR', region: { t: 'rect', x0: 505, y0: 606, x1: SRC_W, y1: 846 } },
+    { id: 'body',  file: 'body', folder: 'torso',  pivot: 'N', child: 'P', rest: true },
+    { id: 'chest_L', file: 'chest_L', folder: 'torso', optional: true, pivot: 'N', child: 'P', offset: 'CL', region: { t: 'ellipse', cx: 381, cy: 676, rx: 54, ry: 56 } },
+    { id: 'chest_R', file: 'chest_R', folder: 'torso', optional: true, pivot: 'N', child: 'P', offset: 'CR', region: { t: 'ellipse', cx: 469, cy: 676, rx: 54, ry: 56 } },
+    { id: 'head',  file: 'head', folder: 'head',  pivot: 'N', child: 'Hd', region: { t: 'rect', x0: 0, y0: 0, x1: SRC_W, y1: 606 } },
   ];
 
   // The shoulder line: from the base of the neck (on the body) over the top of the

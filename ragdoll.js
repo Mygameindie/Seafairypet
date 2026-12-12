@@ -58,6 +58,7 @@
   const FLOOR_REST_SPEED = 1.5;   // px/step (at the default size) below which a limb landing just stops
   const FLOOR_SINK = 40;          // px below the floor past which a joint is lifted out with no speed
   const ITERATIONS = 8;
+  const SETTLE_ITERATIONS = 4;   // extra bone passes after the speed cap
   const STIFF_HELD = 0.012;       // dangling from the cursor
   const STIFF_AIR = 0.03;         // in the air after a throw
   const GET_UP_RATE = 0.9;        // stiffness per second once back on the floor
@@ -71,6 +72,8 @@
   const SOFT = Object.keys(CFG.soft);
   const ALL = SKEL.concat(SOFT);
   const SIDED = ['SL', 'SR', 'HipL', 'HipR'];   // joints that belong on one side of the spine
+  const TORSO = ['N', 'P', 'SL', 'SR', 'HipL', 'HipR'];   // one solid piece: see rigidTorso()
+  const LOOSE = ALL.filter(n => !TORSO.includes(n));      // head, hands, feet and the soft joints
   const ARM_LIMITS = CFG.limits.filter(L => L.tip === 'HL' || L.tip === 'HR');
 
   const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
@@ -118,6 +121,13 @@
         const d = Math.hypot(this.rest[a].x - this.rest[b].x, this.rest[a].y - this.rest[b].y);
         return { a, b, len: d };
       });
+      // The bone joining each limb end (head, hands, feet) to the torso.
+      this.torsoLink = {};
+      for (const l of this.links) {
+        const ta = TORSO.includes(l.a), tb = TORSO.includes(l.b);
+        if (ta === tb || SOFT.includes(l.a) || SOFT.includes(l.b)) continue;
+        this.torsoLink[ta ? l.b : l.a] = { t: ta ? l.a : l.b, len: l.len };
+      }
       // Which side of the spine (neck to pelvis) each shoulder and hip is on.
       const ax = this.rest.P.x - this.rest.N.x, ay = this.rest.P.y - this.rest.N.y;
       this.sideOf = {};
@@ -335,6 +345,7 @@
       for (let it = 0; it < ITERATIONS; it++) {
         this.pinJoint();
         for (const l of this.links) this.solve(l);
+        this.rigidTorso();
         this.keepSides();
         for (const lim of CFG.limits) this.limit(lim);
         this.clampSoft();
@@ -349,16 +360,46 @@
       // *relative to the box* is capped; it eases the rest of the way over the
       // next steps instead of popping.
       const cap = JOINT_MAX_SPEED * dt * this.k / (250 / 1134);
-      for (const n of ALL) {
-        if (this.pin && this.pin.name === n) continue;
-        const j = this.p[n];
-        const dx = j.x - j.px - bx, dy = j.y - j.py - by, d = Math.hypot(dx, dy);
-        if (d > cap) { const f = cap / d; j.x = j.px + bx + dx * f; j.y = j.py + by + dy * f; }
+      // Capping moves each joint on its own, which pulled bones apart: a limb
+      // came loose from the body for a few frames on every hard landing. Join
+      // the skeleton back up (and keep it off the floor) before drawing it.
+      if (this.capSpeed(cap, bx, by, ALL)) {
+        for (let it = 0; it < SETTLE_ITERATIONS; it++) {
+          for (const l of this.links) this.solve(l);
+          this.rigidTorso();
+          this.keepSides();
+          this.floor();
+        }
+        this.pinJoint();
       }
       // The arms get the last word: the bones solved after their limit could
       // carry an arm over the head or into the body, and once it was there the
       // limits pulled it the wrong way and the body went spinning.
+      this.lastCap = cap * 0.5;
       for (const lim of ARM_LIMITS) this.limit(lim, true);
+      // ...but never through the floor: that pass could push a hand lying on
+      // the floor down into it, and it showed sunk into the taskbar. Lifting
+      // the hand back out stretches the arm, so the bones get one more say.
+      for (let it = 0; it < 2; it++) {
+        this.floor();
+        for (const l of this.links) this.solve(l);
+        this.rigidTorso();
+        this.attachLimbs();
+      }
+      // Those passes can fling a hand or a foot again; the ends of the limbs
+      // are capped once more (a bone a little short or long doesn't show: a
+      // limb is drawn at its angle, not stretched).
+      this.capSpeed(cap, bx, by, LOOSE);
+      this.floor();
+      // The floor lifts joints one at a time, which bent the torso where it
+      // landed: set it straight again and lift it out as one piece.
+      if (!this.held) {
+        this.rigidTorso();
+        let lift = 0;
+        for (const n of TORSO) lift = Math.max(lift, this.p[n].y - (this.floorY - this.rest[n].r));
+        if (lift > 0) for (const n of TORSO) { this.p[n].y -= lift; this.p[n].py -= lift; }
+      }
+      this.pinJoint();
 
       // Joint friction: a loose limb's swing about its joint dies down instead
       // of whipping on, which is most of what makes a real body look heavy.
@@ -376,6 +417,18 @@
       this.capHeldSwing(dt);
       this.blowSkirt(dt);
       this.checkSettled();
+    }
+
+    // Limit how far each of `names` moved this step relative to the box.
+    capSpeed(cap, bx, by, names) {
+      let capped = false;
+      for (const n of names) {
+        if (this.pin && this.pin.name === n) continue;
+        const j = this.p[n];
+        const dx = j.x - j.px - bx, dy = j.y - j.py - by, d = Math.hypot(dx, dy);
+        if (d > cap) { const f = cap / d; j.x = j.px + bx + dx * f; j.y = j.py + by + dy * f; capped = true; }
+      }
+      return capped;
     }
 
     // How far the air blows the skirt up (0..1): by how fast the body is moving
@@ -438,6 +491,88 @@
         };
         if (this.pin && this.pin.name === name) continue;   // held by the cursor: leave it
         mirror(j, n.x, n.y, ax, ay);
+      }
+    }
+
+    // The torso (neck, pelvis, shoulders, hips) is one solid piece. Its bones
+    // alone, solved one at a time, let it squash and shear on a hard landing,
+    // up to half again as long for a frame or two, and the arms and legs were
+    // seen coming away from the body. So after the bones it is fitted back to
+    // its exact standing shape: the best rotation of that shape onto where its
+    // joints have got to (weighted by mass), placed at their centre, or, while
+    // the cursor holds one of them, turned about the held joint.
+    rigidTorso() {
+      let m = 0, cx = 0, cy = 0, rx = 0, ry = 0;
+      for (const n of TORSO) {
+        const w = 1 / this.rest[n].im, j = this.p[n], r = this.rest[n];
+        m += w; cx += j.x * w; cy += j.y * w; rx += r.x * w; ry += r.y * w;
+      }
+      cx /= m; cy /= m; rx /= m; ry /= m;
+      let dot = 0, crs = 0;
+      for (const n of TORSO) {
+        const w = 1 / this.rest[n].im, j = this.p[n], r = this.rest[n];
+        const qx = r.x - rx, qy = r.y - ry, px = j.x - cx, py = j.y - cy;
+        dot += w * (qx * px + qy * py);
+        crs += w * (qx * py - qy * px);
+      }
+      if (Math.abs(dot) + Math.abs(crs) < 1e-9) return;
+      const th = Math.atan2(crs, dot), c = Math.cos(th), si = Math.sin(th);
+      const held = this.pin && TORSO.includes(this.pin.name) ? this.pin.name : null;
+      if (held) {
+        // Keep the held joint where it is: shift the fitted shape onto it.
+        const r = this.rest[held], j = this.p[held];
+        const qx = r.x - rx, qy = r.y - ry;
+        cx = j.x - (qx * c - qy * si);
+        cy = j.y - (qx * si + qy * c);
+      }
+      for (const n of TORSO) {
+        const r = this.rest[n], j = this.p[n];
+        const qx = r.x - rx, qy = r.y - ry;
+        j.x = cx + qx * c - qy * si;
+        j.y = cy + qx * si + qy * c;
+      }
+      // Held by a hand, a foot or the head: the body hangs from that bone, so
+      // slide the whole torso along it until the bone is its own length again.
+      // Left to the bones alone, a quick tug stretched the neck or arm and the
+      // body only caught up over the next few frames.
+      if (this.pin && !held) {
+        const l = this.torsoLink[this.pin.name];
+        if (l) {
+          const t = this.p[l.t], e = this.p[this.pin.name];
+          const dx = t.x - e.x, dy = t.y - e.y, d = Math.hypot(dx, dy) || 1e-6;
+          const f = (l.len - d) / d;
+          for (const n of TORSO) { this.p[n].x += dx * f; this.p[n].y += dy * f; }
+        }
+      }
+    }
+
+    // A last pass over the bones that hang off the torso (head, arms, legs):
+    // the torso has just been set in its exact shape, so only the far ends move.
+    attachLimbs() {
+      for (const l of this.links) {
+        const ta = TORSO.includes(l.a), tb = TORSO.includes(l.b);
+        if (ta === tb || SOFT.includes(l.a) || SOFT.includes(l.b)) continue;
+        const end = ta ? l.b : l.a;
+        if (this.pin && this.pin.name === end) continue;
+        const a = this.p[ta ? l.a : l.b], b = this.p[end];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+        const f = l.len / d;
+        b.x = a.x + dx * f; b.y = a.y + dy * f;
+        // An end that would go through the floor is swung up about its joint
+        // to rest on it, rather than lifted straight up, which stretched the
+        // arm or leg.
+        const lim = this.floorY - this.rest[end].r;
+        if (!this.held && b.y > lim) {
+          // (Only a short swing: an end right under its joint would have to
+          // jump a long way sideways, so that one is just lifted this step.)
+          const h = lim - a.y;
+          if (Math.abs(h) < l.len) {
+            const w = Math.sqrt(l.len * l.len - h * h);
+            const nx = a.x + (b.x >= a.x ? w : -w);
+            if (Math.abs(nx - b.x) < l.len * 0.5) b.x = nx;
+          }
+          b.y = lim;
+        }
       }
     }
 
@@ -525,7 +660,14 @@
         // the head resting on the floor: there the floor and the neck limit take
         // turns moving it, and carrying the speed along rocked the body). Not
         // while standing up, or the limits hold the pet a few degrees off upright.
-        const nx = piv.x + Math.cos(a) * len, ny = piv.y + Math.sin(a) * len;
+        let nx = piv.x + Math.cos(a) * len, ny = piv.y + Math.sin(a) * len;
+        // The last pass eases a hand back in over a few steps: a body rolling
+        // onto its side with a hand caught on the floor had that hand snapped
+        // across under the shoulder in one frame.
+        if (last && this.lastCap) {
+          const mx = nx - tip.x, my = ny - tip.y, md = Math.hypot(mx, my);
+          if (md > this.lastCap) { nx = tip.x + mx * this.lastCap / md; ny = tip.y + my * this.lastCap / md; }
+        }
         const headDown = L.tip === 'Hd' && tip.y >= this.floorY - this.rest.Hd.r - 1;
         if ((this.held || last) && !headDown) { tip.px += nx - tip.x; tip.py += ny - tip.y; }
         tip.x = nx; tip.y = ny;

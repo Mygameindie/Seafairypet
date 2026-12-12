@@ -2,7 +2,7 @@
 
 ## The canvas
 
-- **851 × 1134 px, transparent background**: the same size as every part in `images/parts/`.
+- **851 × 1134 px, transparent background**: the same size as every body part in `images/parts/` (`head/`, `arms/`, `legs/`, `torso/`).
 - Open `clothing_template.png` (the pet standing, exactly as it appears in the app) as the
   bottom layer, draw the garment on a new layer above it, then **hide the template and export
   only the garment layer** as a PNG.

@@ -245,19 +245,33 @@ See `clothing_template/README.md`: draw on `clothing_template/clothing_template.
 
 ## Ragdoll art
 
-The pet is drawn from separate part files in `images/parts/`, all 851 × 1134,
-transparent, in the standing pose. It becomes a ragdoll when every required part
-exists; without a full set it keeps its normal sprite.
+The pet is drawn from separate part files in `images/parts/`, one folder per
+body part, all 851 × 1134, transparent, in the standing pose. It becomes a
+ragdoll when every required part exists; without a full set it keeps its normal
+sprite.
 
-| File | Needed | Notes |
-|---|---|---|
-| `head.png` | yes | head, face, front hair; turns about the neck |
-| `body.png` | yes | torso: fill and lines together; covers the tops of the arms and legs |
-| `arm_L.png`, `arm_R.png` | yes | whole arm with the hand; swings at the shoulder |
-| `leg_L.png`, `leg_R.png` | yes | whole leg with the foot; swings at the hip |
-| `chest_L.png`, `chest_R.png` | no | bounce on springs; they carry their own fill |
-| `back_hair.png` | no | hangs behind the head and sways |
-| `back_wings.png`, `back_tail.png` | no | follow the body |
+```
+images/parts/
+  head/    head.png, back_hair.png
+  arms/    arm_L.png, arm_R.png
+  legs/    leg_L.png, leg_R.png
+  torso/   body.png, chest_L.png, chest_R.png
+  back/    back_wings.png, back_tail.png
+```
+
+| File | Folder | Needed | Notes |
+|---|---|---|---|
+| `head.png` | `head/` | yes | head, face, front hair; turns about the neck |
+| `back_hair.png` | `head/` | no | hangs behind the head and sways |
+| `arm_L.png`, `arm_R.png` | `arms/` | yes | whole arm with the hand; swings at the shoulder |
+| `leg_L.png`, `leg_R.png` | `legs/` | yes | whole leg with the foot; swings at the hip |
+| `body.png` | `torso/` | yes | torso: fill and lines together; covers the tops of the arms and legs |
+| `chest_L.png`, `chest_R.png` | `torso/` | no | bounce on springs; they carry their own fill |
+| `back_wings.png`, `back_tail.png` | `back/` | no | follow the body |
+
+Each part's folder is set by `folder` in `ragdoll_config.js`. A part that isn't
+in its folder is still found directly in `images/parts/` or `images/`, so older
+layouts keep working.
 
 The back items are layered hair at the very back, then wings, then tail (in front of both, still behind the legs and body).
 

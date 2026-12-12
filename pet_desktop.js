@@ -70,7 +70,7 @@
     cw: 0, ch: 0,                       // canvas size in CSS px
     ox: 0, oy: 0,                       // canvas top-left, global screen px
     body: window.PetRagdoll ? new window.PetRagdoll.Ragdoll() : null,
-    partImgs: {},                       // images/parts/*.png that loaded
+    partImgs: {},                       // images/parts/<folder>/*.png that loaded
     hasParts: false,                    // a full set of parts exists, so it can be a ragdoll
     placed: false,                      // has the skeleton been put at the pet's position yet?
     artSig: null,                       // what the sliced art was built from
@@ -119,36 +119,35 @@
   loadBase();
 
   // ---- Part art -----------------------------------------------------------
-  // images/parts/<part>.png. The pet becomes a ragdoll once every REQUIRED part
-  // loads; the optional ones (back hair, chest, wings, tail) are used when they
-  // are there. Without a full set it keeps its normal sprite.
+  // Each part lives in its own folder: images/parts/<folder>/<part>.png
+  // (head/, arms/, legs/, torso/, back/). The pet becomes a ragdoll once every
+  // REQUIRED part loads; the optional ones (back hair, chest, wings, tail) are
+  // used when they are there. Without a full set it keeps its normal sprite.
+  // Older layouts still work: images/parts/<part>.png, then images/<part>.png.
   const CFGR = window.RAGDOLL_CONFIG;
   function loadParts() {
     if (!CFGR || !pet.body) return;
     let pending = CFGR.parts.length;
     CFGR.parts.forEach(part => {
-      let im = new Image();
-      let flat = false;
-      const done = (ok) => {
-        if (ok) pet.partImgs[part.file] = im;
+      const name = part.file + '.png';
+      const tries = (part.folder ? ['images/parts/' + part.folder + '/' + name] : [])
+        .concat(['images/parts/' + name, 'images/' + name]);
+      const done = (im) => {
+        if (im) pet.partImgs[part.file] = im;
         if (--pending > 0) return;
         pet.hasParts = CFGR.parts.every(p => p.optional || pet.partImgs[p.file]);
         pet.artSig = null; pet.placed = false;
         artRev++;
         requestRedraw();
       };
-      // images/parts/ first; if the files sit directly in images/, use those.
-      const fail = () => {
-        if (flat) { done(false); return; }
-        flat = true;
-        im = new Image();
-        im.onload = () => done(true);
-        im.onerror = fail;
-        im.src = 'images/' + part.file + '.png';
+      const attempt = (i) => {
+        if (i >= tries.length) { done(null); return; }
+        const im = new Image();
+        im.onload = () => done(im);
+        im.onerror = () => attempt(i + 1);
+        im.src = tries[i];
       };
-      im.onload = () => done(true);
-      im.onerror = fail;
-      im.src = 'images/parts/' + part.file + '.png';
+      attempt(0);
     });
   }
   loadParts();
