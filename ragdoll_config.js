@@ -102,7 +102,7 @@
     { id: 'arm_L', file: 'arm_L', folder: 'arms', pivot: 'SL', child: 'HL', region: { t: 'rect', x0: 0,   y0: 606, x1: 346,   y1: 846 } },
     { id: 'arm_R', file: 'arm_R', folder: 'arms', pivot: 'SR', child: 'HR', region: { t: 'rect', x0: 505, y0: 606, x1: SRC_W, y1: 846 } },
     { id: 'body',  file: 'body', folder: 'torso',  pivot: 'N', child: 'P', rest: true },
-    { id: 'head',  file: 'head', folder: 'head',  pivot: 'N', child: 'Hd', region: { t: 'rect', x0: 0, y0: 0, x1: SRC_W, y1: 606 } },
+    { id: 'head',  file: 'head', folder: 'head',  pivot: 'N', child: 'Hd', region: { t: 'rect', x0: 0, y0: 0, x1: SRC_W, y1: 578 } },   // above the collar: a collar stays on the body
   ];
 
   // The shoulder line: from the base of the neck (on the body) over the top of the

@@ -982,18 +982,23 @@
         }
         if (!box) continue;
 
-        const c = mk(box.x1 - box.x0, box.y1 - box.y0);
-        const cx = c.getContext('2d');
-        cx.drawImage(art.c, -box.x0, -box.y0);
-        if (worn) cx.drawImage(worn, -box.x0, -box.y0);
-
+        // The part's own picture and the clothes it carries are separate
+        // layers: every body part is drawn first, then every piece of clothing
+        // over all of them (see the end of buildArt).
+        const layer = src => {
+          const c = mk(box.x1 - box.x0, box.y1 - box.y0);
+          c.getContext('2d').drawImage(src, -box.x0, -box.y0);
+          return c;
+        };
         const pv = CFG.particles[part.pivot];
         const ch = CFG.particles[part.child] || CFG.soft[part.child];
-        out.push({
-          id: part.id, pivot: part.pivot, child: part.child, offset: part.offset, canvas: c,
+        const entry = {
+          id: part.id, pivot: part.pivot, child: part.child, offset: part.offset, canvas: layer(art.c),
           ox: pv.x * cs - box.x0, oy: pv.y * cs - box.y0,       // pivot inside the part's canvas
           restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),
-        });
+        };
+        out.push(entry);
+        if (worn) out.push(Object.assign({}, entry, { id: part.id + '_worn', canvas: layer(worn), cloth: true }));
       }
       // The skirt: the part of a blowing garment below its waistband, in one
       // piece. It turns with the body and is drawn right after it, over the
@@ -1027,7 +1032,7 @@
             bands.push({ y0, y1, x0, x1: x1 + 1 });
           }
           out.splice(at, 0, {
-            id: 'skirt', pivot: 'P', child: 'N', canvas: c, flare: blowY / cs, bands,
+            id: 'skirt', pivot: 'P', child: 'N', canvas: c, flare: blowY / cs, bands, cloth: true,
             ox: pv.x * cs - bx.x0, oy: pv.y * cs - bx.y0,
             restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),
           });
@@ -1062,7 +1067,7 @@
         let at = out.length;
         for (let i = out.length - 1; i >= 0; i--) if (out[i].offset || out[i].id === 'body') { at = i + 1; break; }
         out.splice(at, 0, {
-          id: 'body_over', pivot: 'N', child: 'P', canvas: c,
+          id: 'body_over', pivot: 'N', child: 'P', canvas: c, cloth: true,
           ox: pv.x * cs - b.x0, oy: pv.y * cs - b.y0,
           restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),
         });
@@ -1084,12 +1089,15 @@
         const pv = CFG.particles[def.pivot], ch = CFG.particles[def.child];
         const headAt = out.findIndex(p => p.id === 'head');
         out.splice(headAt < 0 ? out.length : headAt, 0, {
-          id: id + '_cloth', pivot: def.pivot, child: def.child, canvas: c,
+          id: id + '_cloth', pivot: def.pivot, child: def.child, canvas: c, cloth: true,
           ox: pv.x * cs - b.x0, oy: pv.y * cs - b.y0,
           restAngle: Math.atan2(ch.y - pv.y, ch.x - pv.x),
         });
       }
-      this.parts = out;
+      // Every body part below every piece of clothing: the parts in their own
+      // order, then the clothes in the same order (so a jacket covers an arm
+      // swung across the body, and the pants are never under the body's hips).
+      this.parts = out.filter(p => !p.cloth).concat(out.filter(p => p.cloth));
       this.artScale = cs;
     }
 
