@@ -30,17 +30,17 @@ window.OUTFIT_PRESETS = [
   {
     name: "Casual",
     emoji: "👕",
-    clothes: { bottomUnderwear: "bottomunderwear1", dress: "dress1", hat: "hat1" },
+    clothes: { bottomUnderwear: "boxers1", hat: "hat1" },
   },
   {
     name: "Comfy",
     emoji: "🩲",
-    clothes: { topUnderwear: "topunderwear1", bottomUnderwear: "bottomunderwear1" },
+    clothes: { bottomUnderwear: "boxers1" },
   },
   {
-    name: "Swimsuit",
-    emoji: "🩱",
-    clothes: { topUnderwear: "topunderwear1", bottomUnderwear: "bottomunderwear1" },
+    name: "Swim Trunks",
+    emoji: "🩳",
+    clothes: { bottomUnderwear: "boxers1" },
   },
   {
     name: "Birthday Suit",
