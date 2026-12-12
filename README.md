@@ -255,7 +255,7 @@ images/parts/
   head/    head.png, back_hair.png
   arms/    arm_L.png, arm_R.png
   legs/    leg_L.png, leg_R.png
-  torso/   body.png, chest_L.png, chest_R.png
+  torso/   body.png
   back/    back_wings.png, back_tail.png
 ```
 
@@ -266,7 +266,6 @@ images/parts/
 | `arm_L.png`, `arm_R.png` | `arms/` | yes | whole arm with the hand; swings at the shoulder |
 | `leg_L.png`, `leg_R.png` | `legs/` | yes | whole leg with the foot; swings at the hip |
 | `body.png` | `torso/` | yes | torso: fill and lines together; covers the tops of the arms and legs |
-| `chest_L.png`, `chest_R.png` | `torso/` | no | bounce on springs; they carry their own fill |
 | `back_wings.png`, `back_tail.png` | `back/` | no | follow the body |
 
 Each part's folder is set by `folder` in `ragdoll_config.js`. A part that isn't

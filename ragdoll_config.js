@@ -8,7 +8,7 @@
 // The pet is drawn from separate part files (see `parts` below). A character
 // uses them if all the REQUIRED ones exist, with `_2` added for character 2
 // (head_2.png ...); a character without a full set just keeps its normal
-// sprite. Optional parts (back hair, chest, wings, tail) are used when present.
+// sprite. Optional parts (back hair, wings, tail) are used when present.
 // ===========================================================
 
 (function (root) {
@@ -44,8 +44,8 @@
   // maxX (optional) limits sideways strays across the body (so the chest can't slide
   // off the torso), gravity scales how much they sag when the pet is limp.
   const soft = {
-    CL: { x: 381, y: 676, r: 15, m: 0.4, k: 0.12, anchor: 'torso', max: 26, maxX: 7, gravity: 0.35 },    // chest
-    CR: { x: 469, y: 676, r: 15, m: 0.4, k: 0.12, anchor: 'torso', max: 26, maxX: 7, gravity: 0.35 },
+    // (The pet is a boy: no chest joints. A character with a bouncing chest
+    // would add CL / CR here, with chest_L / chest_R parts below.)
     Hr: { x: 425, y: 800, r: 20, m: 0.8, k: 0.09, anchor: 'head',  max: 400 },   // end of the back hair
     Tt: { x: 425, y: 1015, r: 8, m: 0.5, k: 0.07, anchor: 'torso', max: 400 },  // tip of the tail
   };
@@ -100,8 +100,6 @@
     { id: 'arm_L', file: 'arm_L', folder: 'arms', pivot: 'SL', child: 'HL', region: { t: 'rect', x0: 0,   y0: 606, x1: 346,   y1: 846 } },
     { id: 'arm_R', file: 'arm_R', folder: 'arms', pivot: 'SR', child: 'HR', region: { t: 'rect', x0: 505, y0: 606, x1: SRC_W, y1: 846 } },
     { id: 'body',  file: 'body', folder: 'torso',  pivot: 'N', child: 'P', rest: true },
-    { id: 'chest_L', file: 'chest_L', folder: 'torso', optional: true, pivot: 'N', child: 'P', offset: 'CL', region: { t: 'ellipse', cx: 381, cy: 676, rx: 54, ry: 56 } },
-    { id: 'chest_R', file: 'chest_R', folder: 'torso', optional: true, pivot: 'N', child: 'P', offset: 'CR', region: { t: 'ellipse', cx: 469, cy: 676, rx: 54, ry: 56 } },
     { id: 'head',  file: 'head', folder: 'head',  pivot: 'N', child: 'Hd', region: { t: 'rect', x0: 0, y0: 0, x1: SRC_W, y1: 606 } },
   ];
 

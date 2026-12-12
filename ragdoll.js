@@ -245,7 +245,7 @@
       const s = Math.max(0, Math.min(1, strength));
       const kick = (n, v) => { const j = this.p[n]; j.py -= v * s * this.k * 30; };
       for (const n of ['Hd', 'HL', 'HR']) kick(n, 0.35);
-      for (const n of ['CL', 'CR']) kick(n, 0.5);
+      for (const n of ['CL', 'CR']) if (this.p[n]) kick(n, 0.5);
       kick('Hr', 0.3);
       if (this.p.Tt) kick('Tt', 0.3);
       kick('P', 0.12);
